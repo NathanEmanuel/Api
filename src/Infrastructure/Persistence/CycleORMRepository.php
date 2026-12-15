@@ -7,19 +7,20 @@ namespace App\Infrastructure\Persistence;
 use Cycle\ORM\EntityManager;
 use Cycle\ORM\EntityManagerInterface;
 use Cycle\ORM\ORMInterface;
-use Cycle\ORM\RepositoryInterface;
+use Cycle\ORM\Select;
+use Cycle\ORM\Select\Repository;
 
 abstract class CycleORMRepository
 {
-    protected readonly RepositoryInterface $repository;
+    protected readonly Repository $repository;
     
     protected readonly EntityManagerInterface $em;
 
     public function __construct(
         private readonly ORMInterface $orm,
-        private readonly string|object $entity,
+        private readonly string $entity,
     ) {
-        $this->repository = $this->orm->getRepository($entity);
+        $this->repository = new Repository(new Select($this->orm, $entity));
         $this->em = new EntityManager($this->orm);
     }
 }

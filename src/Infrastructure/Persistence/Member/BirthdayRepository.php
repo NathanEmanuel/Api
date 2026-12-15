@@ -8,7 +8,9 @@ use App\Domain\DomainException\DuplicateException;
 use App\Domain\Member\BirthdayRepositoryInterface;
 use App\Domain\Member\Entities\Birthday;
 use App\Infrastructure\Persistence\CycleORMRepository;
+use Cycle\Database\Injection\Fragment;
 use Cycle\ORM\ORMInterface;
+use DateTimeImmutable;
 use Override;
 
 final class BirthdayRepository extends CycleORMRepository implements BirthdayRepositoryInterface
@@ -22,7 +24,15 @@ final class BirthdayRepository extends CycleORMRepository implements BirthdayRep
     #[Override]
     public function getTodays(): array
     {
-        $birthdays = $this->repository->findAll();
+        $today = new DateTimeImmutable();
+        $month = (int) $today->format('n');
+        $day = (int) $today->format('j');
+
+        $birthdays = $this->repository
+            ->select()
+            ->where(new Fragment('EXTRACT(MONTH FROM date_of_birth)'), $month)
+            ->where(new Fragment('EXTRACT(DAY FROM date_of_birth)'), $day)
+            ->fetchAll();
 
         return $birthdays;
     }
